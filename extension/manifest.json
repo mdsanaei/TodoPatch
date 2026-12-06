@@ -1,0 +1,20 @@
+{
+  "manifest_version": 3,
+  "name": "TodoPatch",
+  "version": "0.3.0",
+  "description": "Personal fixes for Microsoft To Do on the web: right-to-left text, star jump, and a few missing tools.",
+  "content_scripts": [
+    {
+      "matches": ["https://to-do.live.com/*", "https://to-do.office.com/*"],
+      "js": ["diag.js"],
+      "run_at": "document_start",
+      "world": "MAIN"
+    },
+    {
+      "matches": ["https://to-do.live.com/*", "https://to-do.office.com/*"],
+      "js": ["content.js"],
+      "css": ["content.css"],
+      "run_at": "document_idle"
+    }
+  ]
+}

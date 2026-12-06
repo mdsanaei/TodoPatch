@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="utf-8">
+<title>TodoPatch mock</title>
+<!-- A hand-built copy of the structure of to-do.live.com (class names as seen on 2026-11-14), filled with invented tasks. The real page is never opened by the assistant; see CLAUDE.md. -->
+<link rel="stylesheet" href="../extension/content.css">
+<style>
+  body { margin: 0; font: 14px "Segoe UI", sans-serif; }
+  #app { display: flex; height: 100vh; }
+  .leftColumn { width: 220px; border-right: 1px solid #ddd; overflow-y: auto; }
+  .listItem-inner { display: flex; gap: 8px; padding: 6px 10px; }
+  .listItem-title { flex: 1; text-align: left; }
+  #centerColumn { flex: 1; display: flex; flex-direction: column; min-width: 0; }
+  #main { display: flex; flex-direction: column; height: calc(100vh - 40px); }
+  .tasksToolbar-top { display: flex; justify-content: space-between; align-items: center; }
+  .tasksToolbar-titleContainer { display: flex; align-items: center; padding: 8px 16px; }
+  .tasksToolbar-actions { display: flex; gap: 4px; padding: 0 8px; }
+  /* Broad button rules like the real page's, to prove TodoPatch's buttons are not stretched by them. */
+  .tasksToolbar button { flex: 1 1 auto; width: 100%; min-width: 200px; border: 1px solid #ccc; background: #f3f3f3; }
+  .listTitle { margin: 0; font-size: 20px; text-align: left; }
+  .tasks { flex: 1; min-height: 0; }
+  .tasks .focus-wrapper, .chunkedComponentList { height: 100%; }
+  .chunkedScrollContainer { height: 100%; overflow-y: auto; }
+  .taskItem-body { display: flex; align-items: center; gap: 8px; padding: 8px 16px; border-bottom: 1px solid #eee; }
+  .taskItem-titleWrapper { flex: 1; text-align: left; background: none; border: 0; font: inherit; padding: 0; cursor: pointer; }
+  .importanceButton { cursor: pointer; }
+  .importanceButton[aria-checked="true"] { color: #2564cf; }
+  .rightColumn { width: 340px; border-left: 1px solid #ddd; }
+  .details-body { padding: 12px; }
+  .editableContent-display { text-align: left; font-size: 18px; }
+  .step { display: flex; gap: 6px; padding: 4px 0; }
+  .step-titleWrapper { flex: 1; text-align: left; background: none; border: 0; font: inherit; padding: 0; }
+  .ql-editor { border: 1px solid #ddd; min-height: 60px; text-align: left; padding: 6px; }
+  .searchToolbar { padding: 6px 16px; }
+</style>
+</head>
+<body>
+<div id="root"><div id="container">
+  <div id="toDoSearchBox"><div class="searchToolbar" role="search"><input id="searchInput" type="text" placeholder="Search"></div></div>
+  <div id="app">
+    <div class="leftColumn"><nav class="sidebar-scroll"><ul class="lists" id="sidebar"></ul></nav></div>
+    <span id="centerColumn"><div id="main" role="main">
+      <div class="tasksToolbar"><div class="tasksToolbar-top">
+        <div class="tasksToolbar-titleContainer"><div class="tasksToolbar-titleItem"><h2 class="listTitle"><span id="listName">کارهای نمونه</span></h2></div></div>
+        <div class="taskToolbar-right"><div class="tasksToolbar-meta"><div class="tasksToolbar-actions">
+          <div class="tasksToolbar-actionsItem"><button class="button toolbarButton">Sort</button></div>
+          <div class="tasksToolbar-actionsItem"><button class="button toolbarButton">Group</button></div>
+        </div></div></div>
+      </div></div>
+      <span class="addToTop"><div class="baseAddParent addTask taskCreation"><div class="baseAdd addTask taskCreation"><button class="baseAdd-icon addTask" type="button">+</button><input class="baseAdd-input taskCreation" id="baseAddInput-addTask" type="text" placeholder="Add a task"></div></div></span>
+      <div class="tasks"><div class="tasks focus-wrapper" role="tree"><div class="chunkedComponentList"><div class="chunkedScrollContainer" id="scroller"></div></div></div></div>
+    </div></span>
+    <div class="rightColumn"><div class="details" id="details"><div class="details-body">
+      <div class="detailHeader"><div class="detailHeader-title"><div class="editableContent"><div class="editableContent-display"><span><span>Claude</span><span> را برای پروژهٔ نمونه نصب کن</span></span></div></div></div></div>
+      <div class="steps">
+        <div class="step"><span class="checkBox small" role="checkbox" aria-checked="false">○</span><button class="step-titleWrapper"><span class="step-title">گام اول نمونه</span></button></div>
+        <div class="step"><span class="checkBox small" role="checkbox" aria-checked="true">●</span><button class="step-titleWrapper"><span class="step-title">Install Node 22</span></button></div>
+        <div class="step"><span class="checkBox small" role="checkbox" aria-checked="false">○</span><button class="step-titleWrapper"><span class="step-title">VS Code را باز کن</span></button></div>
+        <div class="baseAdd addStep"><input class="baseAdd-input chromeless" id="baseAddInput-addStep" type="text" placeholder="Add step"></div>
+      </div>
+      <div class="ql-container"><div class="ql-editor" contenteditable="true"><p>یادداشت نمونه با کلمهٔ English وسطش.</p><p>English note line.</p><p>Python کتابخانه‌ای خوب است.</p></div></div>
+    </div></div></div>
+  </div>
+</div></div>
+<script>
+  // Invented lists and tasks. Clicking a list in the sidebar opens it a moment later, as the real page does; Enter in «Add a task» adds to the open list; the star moves a task to the top and throws the list back to the top.
+  const sample = [];
+  for (let i = 1; i <= 40; i++) sample.push(i % 3 === 0 ? 'Task number ' + i : i % 3 === 1 ? 'Claude را برای کار ' + i + ' آماده کن' : 'خرید نمونهٔ شمارهٔ ' + i);
+  sample.push('میوه‌فروشی سر کوچه', 'تماس با مكانيك', 'سلام به همسایه');
+  const lists = [
+    { id: 'myday', name: 'My Day', smart: false, today: true, tasks: ['چای بخر', 'Read a book'] },
+    { id: 'important', name: 'Important', smart: true, tasks: [] },
+    { id: 'inbox', name: 'کارهای نمونه', tasks: sample },
+    { id: 'L1', name: 'خرید هفتگی', tasks: ['نان', 'شیر', 'Coffee beans'] },
+    { id: 'L2', name: 'Python و یادگیری', tasks: ['Decorators را بخوان', 'تمرین ۵'] },
+  ];
+  let current = lists[2];
+  const sidebar = document.getElementById('sidebar');
+  lists.forEach((l) => {
+    const li = document.createElement('li');
+    li.className = l.today ? 'todayToolbar todayToolbar-item' : 'listItem-container';
+    li.setAttribute('role', 'option');
+    li.innerHTML = l.today
+      ? '<div class="todayToolbar-inner"><div class="todayToolbar-title"><span>My Day</span></div></div>'
+      : '<div class="listItem" id="' + l.id + '"><div class="listItem-inner"><span class="listItem-icon">☰</span><span class="listItem-title listItem-titleParsed"><span>' + l.name + '</span></span><span class="listItem-count"></span></div></div>';
+    li.addEventListener('click', () => setTimeout(() => open(l), 150));
+    l.li = li;
+    sidebar.appendChild(li);
+  });
+  const scroller = document.getElementById('scroller');
+  const row = (t, important) => {
+    const d = document.createElement('div');
+    d.innerHTML = '<div role="none"><div class="taskItem" role="treeitem"><div class="taskItem-body"><span class="checkBox" role="checkbox" aria-checked="false">○</span><button class="taskItem-titleWrapper"><span class="taskItem-title"><span><span>' + t.split(' ')[0] + '</span><span> ' + t.split(' ').slice(1).join(' ') + '</span></span></span></button><span class="importanceButton" role="checkbox" aria-checked="' + important + '">★</span></div></div></div>';
+    return d;
+  };
+  function open(l) {
+    current = l;
+    lists.forEach((x) => x.li.setAttribute('aria-selected', String(x === l)));
+    document.getElementById('listName').textContent = l.name;
+    scroller.innerHTML = '';
+    l.tasks.forEach((t) => scroller.appendChild(row(t, false)));
+  }
+  open(current);
+  document.getElementById('baseAddInput-addTask').addEventListener('keydown', (e) => {
+    if (e.key !== 'Enter' || !e.target.value.trim()) return;
+    current.tasks.unshift(e.target.value.trim());
+    e.target.value = '';
+    open(current);
+  });
+  scroller.addEventListener('click', (e) => {
+    const s = e.target.closest('.importanceButton');
+    if (!s) return;
+    const r = s.closest('[role="none"]').parentElement;
+    s.setAttribute('aria-checked', s.getAttribute('aria-checked') === 'true' ? 'false' : 'true');
+    setTimeout(() => { scroller.prepend(r); scroller.scrollTop = 0; }, 50);
+  });
+</script>
+<script>
+  // A hidden test pane never runs animation frames, so in this mock they are plain timers; the real extension keeps using animation frames.
+  window.requestAnimationFrame = (cb) => setTimeout(cb, 16);
+  // Loaded with a fresh query each time so the browser never serves an old copy while testing.
+  const cs = document.createElement('script'); cs.src = '../extension/content.js?' + Date.now(); document.body.appendChild(cs);
+  const cl = document.querySelector('link[href$="content.css"]'); cl.href = '../extension/content.css?' + Date.now();
+</script>
+</body>
+</html>
