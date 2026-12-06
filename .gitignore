@@ -18,3 +18,4 @@ __pycache__/
 *.crx
 *.pem
 *.zip
+dist/

@@ -2,7 +2,7 @@
 
 An unofficial Chrome extension (Manifest V3) that fixes a few gaps in the web version of Microsoft To Do (`to-do.live.com`, `to-do.office.com`), mainly for people who write in Persian or other right-to-left languages. The full guide is in Persian in [README.md](README.md).
 
-Your tasks stay in Microsoft To Do; the extension only changes how the page behaves. It sends nothing anywhere, needs no account or server, and asks for no extra permissions.
+Your tasks stay in Microsoft To Do; the extension only changes how the page behaves. It sends none of your data anywhere and needs no account or server. Its only network request is a once-a-day check on GitHub for a newer release, which carries no user data; its only permission is `storage`, to remember that check.
 
 ## Features
 

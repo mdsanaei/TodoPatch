@@ -1,0 +1,33 @@
+/* TodoPatch new-version notice (update-notice.js). Our own box: reset first so the host page's styles cannot reach it. */
+.tp-update-upd {
+  all: initial;
+  --bg: #fff; --fg: #091e42; --ln: #e1e4ea; --btn: #4a4ac4; --btn-t: #fff;
+  position: fixed; z-index: 2147482800; right: 10px; bottom: 12px; width: min(318px, calc(100vw - 20px)); box-sizing: border-box;
+  display: flex; gap: 10px; align-items: flex-start; direction: rtl; text-align: right;
+  font-family: Vazirmatn, "Segoe UI", Tahoma, sans-serif; font-size: 13px; line-height: 1.7; border-radius: 14px; padding: 10px 12px 10px 10px;
+  background: var(--bg); color: var(--fg); border: 1px solid var(--ln);
+  box-shadow: 0 8px 28px rgba(0, 0, 0, .28), 0 1px 3px rgba(0, 0, 0, .2);
+  animation: tp-update-upd-in .18s ease-out;
+}
+.tp-update-upd.tp-update-dark { --bg: #232b36; --fg: #e8eaee; --ln: #3a4452; --btn: #9c9cf5; --btn-t: #13133a; }
+@keyframes tp-update-upd-in { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) { .tp-update-upd { animation: none; } }
+.tp-update-upd *, .tp-update-upd *::before, .tp-update-upd *::after { box-sizing: border-box; }
+.tp-update-upd .tp-update-mk { display: block; width: 34px; height: 34px; flex: none; border-radius: 9px; overflow: hidden; }
+.tp-update-upd .tp-update-mk svg { display: block; width: 34px; height: 34px; }
+.tp-update-upd .tp-update-tb { display: block; flex: 1; min-width: 0; }
+.tp-update-upd .tp-update-t1 { display: block; font-weight: 700; font-size: 13.5px; line-height: 1.7; }
+.tp-update-upd .tp-update-t2 { display: block; font-size: 12px; opacity: .72; line-height: 1.7; }
+.tp-update-upd .tp-update-ta { display: flex; gap: 6px; margin-top: 6px; align-items: center; flex-wrap: wrap; }
+.tp-update-upd button { all: unset; box-sizing: border-box; cursor: pointer; font-family: inherit; }
+.tp-update-upd .tp-update-go {
+  display: inline-block; border-radius: 8px; padding: 1px 14px; font-size: 12.5px; font-weight: 700; line-height: 1.9; background: var(--btn); color: var(--btn-t);
+}
+.tp-update-upd .tp-update-go:hover { filter: brightness(1.08); }
+.tp-update-upd .tp-update-later { display: inline-block; padding: 1px 8px; font-size: 12.5px; line-height: 1.9; opacity: .85; border-radius: 6px; }
+.tp-update-upd .tp-update-later:hover { background: rgba(127, 127, 127, .2); opacity: 1; }
+.tp-update-upd .tp-update-x {
+  width: 24px; height: 24px; border-radius: 6px; display: grid; place-items: center; flex: none; opacity: .6; margin-top: -2px; margin-inline-end: -4px;
+}
+.tp-update-upd .tp-update-x:hover { background: rgba(127, 127, 127, .2); opacity: 1; }
+.tp-update-upd button:focus-visible { outline: 2px solid var(--btn); outline-offset: 1px; }

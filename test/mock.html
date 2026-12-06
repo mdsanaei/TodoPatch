@@ -123,5 +123,19 @@
   const cs = document.createElement('script'); cs.src = '../extension/content.js?' + Date.now(); document.body.appendChild(cs);
   const cl = document.querySelector('link[href$="content.css"]'); cl.href = '../extension/content.css?' + Date.now();
 </script>
+<script>
+  // ?update=show|hide|null (&host=dark): what the background worker answers the new-version notice, and the notice itself.
+  (function () {
+    const q = new URLSearchParams(location.search); const mode = q.get('update'); if (!mode) return;
+    if (q.get('host') === 'dark') document.documentElement.style.background = '#1b1b1b';
+    window.chrome = window.chrome || {}; chrome.runtime = chrome.runtime || {};
+    window.__mockSent = []; window.__mockOpened = [];
+    const info = { current: '0.5.0', latest: '0.5.1', page: 'https://mdsanaei.github.io/TodoPatch/' };
+    chrome.runtime.sendMessage = (msg, cb) => { __mockSent.push(msg.type); cb(msg.type === 'patch-update' ? (mode === 'show' ? Object.assign({ show: true }, info) : mode === 'hide' ? Object.assign({ show: false }, info) : undefined) : { ok: true }); };
+    window.open = (...a) => { __mockOpened.push(a); };
+    const l = document.createElement('link'); l.rel = 'stylesheet'; l.href = '../extension/update/update-notice.css?' + Date.now(); document.head.appendChild(l);
+    const s = document.createElement('script'); s.src = '../extension/update/update-notice.js?' + Date.now(); document.body.appendChild(s);
+  })();
+</script>
 </body>
 </html>
